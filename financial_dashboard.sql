@@ -1,7 +1,28 @@
 
-CREATE DATABASE ccdb;
+IF DB_ID('ccdb') IS NULL
+BEGIN
+    CREATE DATABASE ccdb;
+END
+GO
 
-CREATE TABLE cc_detail (
+USE ccdb;
+GO
+
+
+SET DATEFORMAT DMY;
+GO
+
+
+IF OBJECT_ID('dbo.cc_detail', 'U') IS NOT NULL
+    DROP TABLE dbo.cc_detail;
+
+IF OBJECT_ID('dbo.cust_detail', 'U') IS NOT NULL
+    DROP TABLE dbo.cust_detail;
+GO
+
+
+CREATE TABLE dbo.cc_detail
+(
     Client_Num INT,
     Card_Category VARCHAR(20),
     Annual_Fees INT,
@@ -21,9 +42,11 @@ CREATE TABLE cc_detail (
     Interest_Earned DECIMAL(10,3),
     Delinquent_Acc VARCHAR(5)
 );
+GO
 
 
-CREATE TABLE cust_detail (
+CREATE TABLE dbo.cust_detail
+(
     Client_Num INT,
     Customer_Age INT,
     Gender VARCHAR(5),
@@ -40,29 +63,56 @@ CREATE TABLE cust_detail (
     Income INT,
     Cust_Satisfaction_Score INT
 );
+GO
 
 
-COPY cc_detail
+BULK INSERT dbo.cc_detail
 FROM 'C:\Users\deepa\Downloads\credit_card.csv'
-DELIMITER ',' 
-CSV HEADER;
+WITH
+(
+    FIRSTROW = 2,
+    FIELDTERMINATOR = ',',
+    ROWTERMINATOR = '0x0D0A',
+    TABLOCK,
+    KEEPNULLS
+);
+GO
 
 
+BULK INSERT dbo.cust_detail
+FROM 'C:\Users\deepa\Downloads\customer.csv'
+WITH
+(
+    FIRSTROW = 2,
+    FIELDTERMINATOR = ',',
+    ROWTERMINATOR = '0x0D0A',
+    TABLOCK,
+    KEEPNULLS
+);
+GO
 
-COPY cust_detail
-FROM 'C:\Users\deepa\Downloads\customer.csv' 
-DELIMITER ',' 
-CSV HEADER;
-
-
-SET datestyle TO 'ISO, DMY';
-
-COPY cc_detail
+BULK INSERT dbo.cc_detail
 FROM 'C:\Users\deepa\Downloads\cc_add.csv'
-DELIMITER ',' 
-CSV HEADER;
+WITH
+(
+    FIRSTROW = 2,
+    FIELDTERMINATOR = ',',
+    ROWTERMINATOR = '0x0D0A',
+    TABLOCK,
+    KEEPNULLS
+);
+GO
 
-COPY cust_detail
-FROM 'C:\Users\deepa\Downloads\cust_add.csv' 
-DELIMITER ',' 
-CSV HEADER;
+
+BULK INSERT dbo.cust_detail
+FROM 'C:\Users\deepa\Downloads\cust_add.csv'
+WITH
+(
+    FIRSTROW = 2,
+    FIELDTERMINATOR = ',',
+    ROWTERMINATOR = '0x0D0A',
+    TABLOCK,
+    KEEPNULLS
+);
+GO
+
